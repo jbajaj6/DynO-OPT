@@ -1,0 +1,39 @@
+fashionmnist_cnn:
+  kind: vision_classification
+  dataset:
+    root: data/fashionmnist
+    train_subset: 10000
+    val_subset: 2000
+    download: true
+  model:
+    channels: [32, 64]
+    mlp_hidden: 96
+  training:
+    T: 2000
+    batch_size: 128
+    num_classes: 10
+
+synthetic_regression:
+  kind: regression
+  dataset:
+    x_dim: 20
+    noise_std: 0.1
+  model:
+    hidden_sizes: [448, 448]
+  training:
+    T: 1500
+    batch_size: 256
+
+tiny_char_lm:
+  kind: char_lm
+  dataset:
+    text_path: dynoopt/assets/tiny_shakespeare.txt
+    val_fraction: 0.1
+  model:
+    emb_dim: 64
+    hidden_dim: 256
+    num_layers: 1
+  training:
+    T: 3000
+    batch_size: 64
+    seq_len: 128

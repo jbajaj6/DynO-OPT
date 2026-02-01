@@ -1,0 +1,62 @@
+# DynO-OPT default environment configuration.
+
+seed: 0
+device: auto  # auto|cpu|cuda
+deterministic_torch: true
+
+task:
+  id: fashionmnist_cnn  # fashionmnist_cnn|synthetic_regression|tiny_char_lm|multitask
+  multitask_ids: [fashionmnist_cnn, synthetic_regression, tiny_char_lm]
+  overrides: {}
+  overrides_per_task: {}
+  init_scale: 1.0
+
+budget:
+  T: 2000
+  k_val: 10
+  m_val_batches: 5
+  m_val_batches_within_window: 1
+
+window:
+  default_len: 20
+
+reward:
+  kind: A  # A|B|C
+  divergence_penalty_A: -5.0
+  divergence_penalty_B: -8.0
+  divergence_penalty_C: -3.0
+  clip_reward: [-2.0, 2.0]
+  stability_penalty_clip_frac: 0.01
+  stability_penalty_grad_var: 0.001
+  threshold_per_task:
+    fashionmnist_cnn: 0.35
+    synthetic_regression: 0.05
+    tiny_char_lm: 2.3
+
+action_buckets:
+  optimizers: [sgd_momentum, adamw, rmsprop]
+  lr: [1.0e-5, 3.0e-5, 1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3, 1.0e-2, 3.0e-2, 1.0e-1]
+  weight_decay: [0.0, 1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2]
+  grad_clip: [0.0, 0.25, 0.5, 1.0, 2.0, 4.0]
+  schedule_mode: [constant, warmup, decay]
+  window_len: [10, 20, 50]
+  step_mult: [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+
+baseline_defaults:
+  # Used for the initial "last action" one-hots at reset.
+  opt_id: 1
+  lr_id: 4
+  wd_id: 3
+  clip_id: 3
+  sched_id: 0
+  win_id: 1
+  step_id: 3
+
+optim_params:
+  sgd_momentum: 0.9
+  sgd_nesterov: false
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1.0e-8
+  rmsprop_alpha: 0.99
+  rmsprop_momentum: 0.0
+  rmsprop_eps: 1.0e-8
