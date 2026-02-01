@@ -12,6 +12,8 @@ task:
   init_scale: 1.0
 
 budget:
+  # Note: T is overridden by per-task training.T values in configs/tasks.yaml.
+  # The value below is unused but kept for documentation.
   T: 2000
   k_val: 10
   m_val_batches: 5

@@ -17,7 +17,7 @@ The repo includes:
 
 ## Install
 
-Requires **Python 3.11**.
+Requires **Python 3.11 or higher**.
 
 ```bash
 pip install -e ".[dev]"
@@ -87,10 +87,11 @@ python scripts/eval.py --policy results/<ppo_run>/policy.zip --seeds 0,1,2
 python scripts/plot_results.py
 ```
 
-3) Optional: include the “best fixed schedule” baseline from a small offline grid search:
+3) Optional: include the "best fixed schedule" baseline from a small offline grid search:
 ```bash
 python scripts/eval.py --include-grid-best-fixed --seeds 0,1,2
 ```
+**Note**: The grid search uses only the first seed to find the best action, then evaluates it across all seeds.
 
 ## Environment details (what’s implemented)
 

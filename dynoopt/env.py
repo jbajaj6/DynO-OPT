@@ -421,7 +421,10 @@ class DynOOptEnv(gym.Env[np.ndarray, np.ndarray]):
         train_slope = clip(train_slope, -2.0, 2.0)
 
         if len(val_log_losses) >= 2:
-            val_slope = least_squares_slope(val_log_x, val_log_losses) * float(W_executed)
+            # val_log_x contains actual step indices within window [k_val, 2*k_val, ...].
+            # Compute slope (change per step), then scale by the actual span of validation evaluations.
+            val_span = val_log_x[-1] - val_log_x[0] if len(val_log_x) >= 2 else float(W_executed)
+            val_slope = least_squares_slope(val_log_x, val_log_losses) * float(val_span)
         else:
             val_slope = 0.0
         val_slope = clip(val_slope, -2.0, 2.0)
@@ -574,7 +577,9 @@ class DynOOptEnv(gym.Env[np.ndarray, np.ndarray]):
                 train_slope = 0.0
         if val_slope is None:
             if len(val_log_losses) >= 2:
-                val_slope = clip(least_squares_slope(val_log_x, val_log_losses) * float(W_executed), -2.0, 2.0)
+                # val_log_x contains actual step indices. Scale by the span of evaluations.
+                val_span = val_log_x[-1] - val_log_x[0] if len(val_log_x) >= 2 else float(W_executed)
+                val_slope = clip(least_squares_slope(val_log_x, val_log_losses) * float(val_span), -2.0, 2.0)
             else:
                 val_slope = 0.0
         if curvature is None:
@@ -624,6 +629,7 @@ class DynOOptEnv(gym.Env[np.ndarray, np.ndarray]):
         )
 
         # D) Short history of previous 2 windows
+        # Note: self._history uses appendleft, so index 0 = most recent window, index 1 = one window back.
         hist = np.zeros((10,), dtype=np.float32)
         for j, ws in enumerate(list(self._history)[:2]):
             off = j * 5

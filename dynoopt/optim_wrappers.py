@@ -65,15 +65,18 @@ class StepMultiplierWrapper:
 
         raw_update_norm = float(raw_sq**0.5)
 
-        if step_mult != 1.0:
+        # Optimization: skip rewind-and-reapply when step_mult == 1.0 (common case).
+        if step_mult == 1.0:
+            applied_sq = raw_sq
+        else:
             for o, p in zip(old, self._params):
                 u = o - p.detach()
                 p.data.copy_(o - float(step_mult) * u)
 
-        applied_sq = 0.0
-        for o, p in zip(old, self._params):
-            u = o - p.detach()
-            applied_sq += float((u * u).sum().item())
+            applied_sq = 0.0
+            for o, p in zip(old, self._params):
+                u = o - p.detach()
+                applied_sq += float((u * u).sum().item())
 
         return StepResult(
             raw_update_norm=raw_update_norm,

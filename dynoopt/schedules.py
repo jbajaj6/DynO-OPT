@@ -9,7 +9,7 @@ def lr_at_step(*, base_lr: float, mode: str, i: int, W: int) -> float:
     Args:
       base_lr: bucket LR chosen by the agent.
       mode: constant|warmup|decay
-      i: 0-based step index within window.
+      i: 0-based step index within window, ranges from 0 to W-1 (inclusive).
       W: window length (number of steps).
     """
     if W <= 0:

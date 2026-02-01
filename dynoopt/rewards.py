@@ -54,7 +54,9 @@ def compute_reward(
     if cfg.kind == "A":
         r = (log_prev - log_new) / max(int(W), 1)
         r -= float(cfg.stability_penalty_clip_frac) * float(clip_frac)
-        r -= float(cfg.stability_penalty_grad_var) * float(math.exp(float(grad_norm_log_var)))
+        # Clip grad_norm_log_var before exp to prevent numerical overflow (exp(20) ≈ 485M).
+        safe_grad_log_var = min(float(grad_norm_log_var), 10.0)
+        r -= float(cfg.stability_penalty_grad_var) * float(math.exp(safe_grad_log_var))
         r = clip(r, cfg.clip_lo, cfg.clip_hi)
     elif cfg.kind == "B":
         r = 0.2 * (log_prev - log_new) / max(int(W), 1)
